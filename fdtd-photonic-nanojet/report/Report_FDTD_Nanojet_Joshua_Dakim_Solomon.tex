@@ -1,0 +1,281 @@
+\documentclass[11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\graphicspath{{./}{../figures/}}
+
+% ---- plain style, as in the BPM report
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{title}{fg=black}
+\setbeamertemplate{itemize items}[square]
+\setbeamercolor{itemize item}{fg=black}
+\setbeamertemplate{footline}{\hfill\scriptsize\insertframenumber{} / \inserttotalframenumber\hspace{3mm}\vspace{3mm}}
+\sisetup{per-mode=symbol}
+
+\title{FDTD Simulation of Photonic Nanojets\\from Dielectric Spheres}
+\author{Joshua Dakim Solomon}
+\institute{\small Electromagnetic Modelling of Micro-Nano Structured Surfaces\\
+Université Jean Monnet, Saint-Étienne}
+\date{December 2026}
+
+\begin{document}
+
+% =====================================================================
+\begin{frame}[plain]
+\titlepage
+\vspace{-4mm}
+\centering
+\includegraphics[height=0.75cm]{logo_ujm.png}\hspace{1.5cm}
+\includegraphics[height=0.9cm]{logo_ipsrs.png}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Project and method}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\footnotesize
+\textbf{Goal (option 2).} A dielectric sphere a few wavelengths wide focuses
+light into a narrow, intense beam just behind it, the photonic nanojet
+[1--3]. I study it with a 2D FDTD code.
+
+\medskip
+\textbf{Setup.} Polystyrene sphere, $n = 1.6$, $D = \SI{4}{\micro\metre}$
+($5\lambda$), in air, water ($n_b=1.33$) or oil ($n_b=1.515$): index
+contrast $m = n/n_b = 1.60$, $1.20$, $1.06$. One sphere, or a column of
+3 touching spheres.
+
+\medskip
+\textbf{Source.} Gaussian pulse, $\lambda = \SI{800}{nm}$,
+$\Delta t = \SI{10}{fs}$, $\Delta y = \SI{5}{\micro\metre}$, propagating
+along $x$, $E$ along $y$ (TE: $E_x, E_y, H_z$).
+\end{column}
+\begin{column}{0.48\textwidth}
+\footnotesize
+\textbf{Method:} Yee scheme (Hagness 2D TE code [4])
+\smallskip
+\resizebox{\linewidth}{!}{$\displaystyle
+E_y^{n+1}\big|_i = c_a E_y^{n}\big|_i - c_b\,\frac{H_z^{n+1/2}\big|_{i+1/2} - H_z^{n+1/2}\big|_{i-1/2}}{\Delta x}$}
+\smallskip
+\begin{itemize}
+\item Grid $400\times400$, $\Delta x = \lambda/16 = \SI{50}{nm}$, so
+$\lambda/n$ has 10 cells inside the sphere; $\Delta t = \Delta x/2c$.
+\item Split-field Berenger PML [5], matched to the background index.
+\item Soft line source on $E_y$.
+\item Jet measured by the fluence $\int|E|^2dt$; enhancement = run with
+sphere / same run without sphere.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Step 1: Gaussian pulse in vacuum}
+\centering
+\includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{step1_vacuum.png}
+
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.95\textwidth}
+\textbf{Observation:} the pulse crosses the box and leaves through the PML
+without visible reflection. A weak $E_x$ appears: two lobes of opposite sign
+on each side of the axis, zero on the axis, $\approx 2.3\%$ of $E_y$.
+
+\textbf{Comment:} the beam has a finite width, so $\partial E_y/\partial y \neq 0$
+and $\nabla\cdot\mathbf{E} = 0$ forces
+$\partial E_x/\partial x = -\partial E_y/\partial y$. $E_x$ is odd in $y$
+like $\partial E_y/\partial y$. The estimate
+$E_x/E_y \approx \sqrt{2}\,e^{-1/2}/(k\Delta y) = 0.022$ matches.
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Step 2: the nanojet behind one sphere}
+\centering
+\includegraphics[width=\textwidth,height=0.40\textheight,keepaspectratio]{step2_media.png}
+
+\vspace{-1mm}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{lccc}
+\toprule
+ & air & water & oil \\
+\midrule
+peak / incident & 6.9 & 6.5 & 3.5 \\
+distance to surface & \SI{0.03}{\micro\metre} & \SI{1.5}{\micro\metre} & \SI{6.6}{\micro\metre} \\
+FWHM & \SI{0.65}{\micro\metre} & \SI{0.55}{\micro\metre} & \SI{1.05}{\micro\metre} \\
+length (half max) & \SI{1.25}{\micro\metre} & \SI{2.6}{\micro\metre} & $\geq$\SI{5.3}{\micro\metre} \\
+\bottomrule
+\end{tabular}}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Comment:} what matters is the contrast $m$. When $m$ decreases,
+the sphere bends light less: the jet moves away from the surface and gets
+longer and weaker (ball lens: $f = mD/4(m-1)$). Water is the best
+compromise. In oil the jet is wider than $\lambda$, so it is no longer a
+nanojet.
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Step 3: local field enhancement (3 spheres, air)}
+\centering
+\includegraphics[width=\textwidth,height=0.40\textheight,keepaspectratio]{step3_enhancement.png}
+
+\vspace{-1mm}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{lccc}
+\toprule
+enhancement & air & water & oil \\
+\midrule
+1 sphere & 7.6 & 6.7 & 3.5 \\
+3 spheres, outer & 8.3 & 7.0 & 3.5 \\
+3 spheres, middle & 6.5 & 5.9 & 2.8 \\
+\bottomrule
+\end{tabular}}
+\end{column}
+\begin{column}{0.53\textwidth}
+\textbf{Comment:} dividing by the run without spheres removes the Gaussian
+profile. The middle sphere loses light to both neighbours through the
+contact points. $E_x$ carries 13--25\,\% of the jet energy in air but under
+1\,\% in oil: high contrast bends the wavefronts strongly. $E_x$ is zero on
+the axis, so it widens the jet but does not raise the peak.
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Step 4: Joule heating in absorbing spheres}
+\centering
+\includegraphics[width=\textwidth,height=0.40\textheight,keepaspectratio]{step4_joule.png}
+
+\vspace{-1mm}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{lccc}
+\toprule
+1 sphere & air & water & oil \\
+\midrule
+$Q_{abs}$, $\kappa = 0.01$ & 0.46 & 0.43 & 0.40 \\
+$Q_{abs}$, $\kappa = 0.1$ & $\approx 1$ & $\approx 1$ & 0.96 \\
+jet peak, $\kappa = 0$ & 7.6 & 6.7 & 3.5 \\
+jet peak, $\kappa = 0.01$ & 4.3 & 3.9 & 2.2 \\
+nanojet?\,$^*$ & yes & yes & no \\
+\bottomrule
+\end{tabular}}
+
+\scriptsize $^*$ enhancement $> 2$ and FWHM $< \lambda$
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Method:} $n = 1.6 + i\kappa$, so $\sigma = 2n\kappa\omega\varepsilon_0$.
+Heating $U = \int\sigma E^2dt$ (real fields: no factor $1/2$). $Q_{abs}$
+= absorbed energy / incident energy on $D$.
+
+\textbf{Comment:} with weak losses the total absorption barely changes,
+but in air the sphere focuses light onto its own back surface: the hot spot
+is 6 times denser than in oil. With strong losses light is absorbed at the
+front and no jet forms.
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Challenge: spectrum of the field along the jet axis}
+\centering
+\includegraphics[width=\textwidth,height=0.40\textheight,keepaspectratio]{challenge_spectrum.png}
+
+\vspace{-1mm}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\centering
+\resizebox{\linewidth}{!}{\begin{tabular}{lccc}
+\toprule
+$\lambda$ (nm) & 750 & 800 & 850 \\
+$D_{eq}$ at \SI{800}{nm} (\si{\micro\metre}) & 4.27 & 4.00 & 3.77 \\
+\midrule
+$G_{max}$, air & 8.1 & 7.5 & 7.5 \\
+$G_{max}$, water & 6.8 & 6.7 & 6.4 \\
+$G_{max}$, oil & 3.7 & 3.5 & 3.3 \\
+\bottomrule
+\end{tabular}}
+\end{column}
+\begin{column}{0.51\textwidth}
+\textbf{Method:} FFT of $E(t)$ on the axis; $G = |E(\omega)|^2/|E_{ref}(\omega)|^2$.
+Without dispersion only $D/\lambda$ matters, so the pulse spectrum
+(710--920 nm) scans $D_{eq} = D\cdot\SI{800}{nm}/\lambda$ = 3.5--4.5 µm.
+
+\textbf{Comment:} larger spheres give a slightly stronger jet ($+5$--$10\,\%$),
+but contrast dominates ($\times 2$ from oil to air). The jet position
+(cyan) does not depend on $\lambda$: the nanojet is broadband.
+\end{column}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Step 5: two interacting spheres}
+\centering
+\includegraphics[width=\textwidth,height=0.40\textheight,keepaspectratio]{step5_gap.png}
+
+\vspace{-1mm}
+\footnotesize
+\textbf{Observation:} with the Gaussian beam of the sheet, the jets look
+up to 25\,\% stronger and tilt outwards. With a flat-top beam (uniform light
+on both spheres) most of this disappears: it came from the light gradient
+across each sphere, not from coupling.
+
+\textbf{Comment:} the real coupling is short-range. Touching spheres lose
+2--9\,\% (light leaks through the contact); beyond a gap of
+$\approx\SI{1}{\micro\metre}$ ($\sim\lambda$) the jets are independent, within
+$\pm 2\,\%$ in air and water. Interference fringes appear between the jets,
+but the FWHM does not change and no merged jet forms on the symmetry axis.
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Conclusion}
+\footnotesize
+\begin{itemize}
+\item The 2D FDTD code (Yee scheme, PML matched to the medium) propagates the
+pulse cleanly, and the $E_x$ component predicted by $\nabla\cdot\mathbf{E} = 0$
+appears with the expected size.
+\item A polystyrene sphere ($D = 5\lambda$) gives a nanojet 7.6 times the
+incident level in air, at the surface. In water it moves
+\SI{1.5}{\micro\metre} away and is twice as long. In oil ($m = 1.06$) it is no
+longer a nanojet.
+\item Weak absorption concentrates heat at the back of the sphere;
+strong absorption destroys the jet.
+\item The jet is broadband: its position does not depend on $\lambda$, and
+contrast matters more than size.
+\item Neighbouring spheres only interact over about one wavelength. A
+non-uniform beam can be mistaken for coupling.
+\item \textbf{Literature:} the trends (lower contrast gives longer, weaker,
+more distant jets; $m \gtrsim 2$ focuses inside the sphere) agree with
+[1--3]. Our FWHM (0.7--0.8$\lambda$) is wider than the $\approx\lambda/2$
+reported for 3D spheres, because a 2D "sphere" is a cylinder that focuses
+in one direction only.
+\end{itemize}
+
+\vfill
+\tiny
+[1] Chen et al., Opt. Express 12, 1214 (2004)
+[2] Darafsheh, J. Phys. Photonics 3, 022001 (2021)
+[3] Zhu \& Goddard, Nanoscale Adv. 1, 4615 (2019)
+[4] Taflove \& Hagness, Computational Electrodynamics, 3rd ed. (2005)
+[5] Berenger, J. Comput. Phys. 114, 185 (1994)
+\end{frame}
+
+\end{document}
